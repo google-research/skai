@@ -205,21 +205,26 @@ def _WritePreds(preds_with_coords: train.PredictionsWithCoordinates,
     dataset: Type of dataset (e.g. train_label, train_unlabel, or test).
     epoch: Training epoch number.
   """
+  lons = preds_with_coords.lons
+  lats = preds_with_coords.lats
+  if lons is None or lats is None:
+    raise ValueError(
+        f'Missing coordinates for {dataset} predictions at epoch {epoch}.'
+    )
   preds_file_name = f'{dataset}_ckpt_{epoch}.geojson'
   preds_file_path = os.path.join(FLAGS.train_dir, 'predictions',
                                  preds_file_name)
   with tf.gfile.GFile(preds_file_path, 'w') as preds_file:
     preds_dict = {
-        'longitude': preds_with_coords.lons,
-        'latitude': preds_with_coords.lats
+        'longitude': lons,
+        'latitude': lats
     }
     for i in range(preds_with_coords.preds.shape[1]):  # pyrefly: ignore[missing-attribute]
       preds_dict[f'class_{i}'] = preds_with_coords.preds[:, i]  # pyrefly: ignore[unsupported-operation]
     preds_df = pd.DataFrame.from_dict(preds_dict)
     geo_preds_df = gpd.GeoDataFrame(
         preds_df,
-        geometry=gpd.points_from_xy(preds_with_coords.lons,
-                                    preds_with_coords.lats))
+        geometry=gpd.points_from_xy(lons, lats))
     geo_preds_df.to_file(preds_file, index=False, driver='GeoJSON')
 
 
