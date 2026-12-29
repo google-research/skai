@@ -679,7 +679,7 @@ def find_epoch_ckpt_path(epoch: int,
     tf.get_logger().warn(
         'Required epoch (%s) not in list of available epochs `%s`.'
         'Use nearest epoch `%s`', epoch, np.unique(ckpt_epochs), nearest_epoch)
-    epoch = nearest_epoch
+    epoch = nearest_epoch  # pyrefly: ignore[bad-assignment]
 
   make_ckpt_path = lambda name: os.path.join(ckpt_dir, name + '.ckpt')
   if mode == 'highest':
